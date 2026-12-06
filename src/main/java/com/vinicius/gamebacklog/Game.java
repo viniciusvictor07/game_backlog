@@ -4,47 +4,70 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+
+import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 public class Game {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @NotBlank(message = "Title is required")
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
     private String title;
 
-    @NotBlank(message = "Platform is required")
+    private String coverUrl;
+
+    private String franchise;
+
     private String platform;
 
-    @NotBlank(message = "Status is required")
+    private Integer releaseYear;
+
     private String status;
 
-    @NotNull(message = "Rating is required")
-    private Integer rating;
+    private Double rating;
+
     private String review;
-    private Integer playtime;
+
+    private Instant createdAt;
+
+    private Instant updatedAt;
 
     public Game() {
     }
 
-    public Game(String title, String platform, String status, Integer rating, String review, Integer playtime) {
+    public Game(String title, String coverUrl, String franchise, String platform,
+                Integer releaseYear, String status, Double rating, String review) {
         this.title = title;
+        this.coverUrl = coverUrl;
+        this.franchise = franchise;
         this.platform = platform;
+        this.releaseYear = releaseYear;
         this.status = status;
         this.rating = rating;
         this.review = review;
-        this.playtime = playtime;
     }
 
-    public Long getId() {
+    @PrePersist
+    public void onCreate() {
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    public UUID getId() {
         return id;
     }
 
-    @SuppressWarnings("unused")
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 
@@ -56,12 +79,36 @@ public class Game {
         this.title = title;
     }
 
+    public String getCoverUrl() {
+        return coverUrl;
+    }
+
+    public void setCoverUrl(String coverUrl) {
+        this.coverUrl = coverUrl;
+    }
+
+    public String getFranchise() {
+        return franchise;
+    }
+
+    public void setFranchise(String franchise) {
+        this.franchise = franchise;
+    }
+
     public String getPlatform() {
         return platform;
     }
 
     public void setPlatform(String platform) {
         this.platform = platform;
+    }
+
+    public Integer getReleaseYear() {
+        return releaseYear;
+    }
+
+    public void setReleaseYear(Integer releaseYear) {
+        this.releaseYear = releaseYear;
     }
 
     public String getStatus() {
@@ -72,11 +119,11 @@ public class Game {
         this.status = status;
     }
 
-    public Integer getRating() {
+    public Double getRating() {
         return rating;
     }
 
-    public void setRating(Integer rating) {
+    public void setRating(Double rating) {
         this.rating = rating;
     }
 
@@ -88,11 +135,19 @@ public class Game {
         this.review = review;
     }
 
-    public Integer getPlaytime() {
-        return playtime;
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
-    public void setPlaytime(Integer playtime) {
-        this.playtime = playtime;
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

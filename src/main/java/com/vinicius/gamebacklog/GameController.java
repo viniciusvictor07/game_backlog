@@ -3,47 +3,38 @@ package com.vinicius.gamebacklog;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.lang.*;
+
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping("/api/games")
 public class GameController {
+    private final GameService gameService;
 
-    private final GameRepository gameRepository;
-
-    public GameController(GameRepository gameRepository) {
-        this.gameRepository = gameRepository;
+    public GameController(GameService gameService) {
+        this.gameService = gameService;
     }
 
     @GetMapping
     public List<Game> getAllGames() {
-        return gameRepository.findAll();
+        return gameService.findAll();
     }
 
     @PostMapping
-    public Game addGame(@RequestBody @Valid Game game) {
-        return gameRepository.save(game);
+    public Game createGame(@RequestBody @Valid Game game) {
+        return gameService.createGame(game);
     }
 
     @PutMapping("/{id}")
-    public Game updateGame(@PathVariable Long id, @RequestBody @Valid Game updatedGame) {
-        Game game = gameRepository.findById(id).orElse(null);
-
-        if (game != null) {
-            game.setTitle(updatedGame.getTitle());
-            game.setPlatform(updatedGame.getPlatform());
-            game.setStatus(updatedGame.getStatus());
-            game.setRating(updatedGame.getRating());
-            game.setReview(updatedGame.getReview());
-            game.setPlaytime(updatedGame.getPlaytime());
-            return gameRepository.save(game);
-        }
-        return null;
+    public Game updateGame(@PathVariable @Valid UUID id, @RequestBody @Valid Game game) {
+        return gameService.updateGame(id, game);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteGame(@PathVariable Long id) {
-        gameRepository.deleteById(id);
+    public void deleteGame(@PathVariable UUID id) {
+        gameService.deleteGame(id);
     }
 }

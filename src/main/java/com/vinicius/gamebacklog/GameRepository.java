@@ -2,5 +2,7 @@ package com.vinicius.gamebacklog;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface GameRepository extends JpaRepository<Game, Long> {
+import java.util.UUID;
+
+public interface GameRepository extends JpaRepository<Game, UUID> {
 }
