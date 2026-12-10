@@ -40,8 +40,7 @@ public class Game {
     public Game() {
     }
 
-    public Game(String title, String coverUrl, String franchise, String platform,
-                Integer releaseYear, String status, Double rating, String review) {
+    public Game(String title, String coverUrl, String franchise, String platform, Integer releaseYear, String status, Double rating, String review) {
         this.title = title;
         this.coverUrl = coverUrl;
         this.franchise = franchise;

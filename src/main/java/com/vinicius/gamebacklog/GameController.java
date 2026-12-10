@@ -1,9 +1,10 @@
 package com.vinicius.gamebacklog;
 
+import com.vinicius.gamebacklog.dtos.GameRequestDTO;
+import com.vinicius.gamebacklog.dtos.GameResponseDTO;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import org.springframework.lang.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,21 +20,29 @@ public class GameController {
     }
 
     @GetMapping
-    public List<Game> getAllGames() {
+    public List<GameResponseDTO> getAllGames() {
         return gameService.findAll();
     }
 
+    @GetMapping("/{id}")
+    public GameResponseDTO getGameById(@PathVariable UUID id) {
+        return gameService.findById(id);
+    }
+
+
     @PostMapping
-    public Game createGame(@RequestBody @Valid Game game) {
-        return gameService.createGame(game);
+    @ResponseStatus(HttpStatus.CREATED)
+    public GameResponseDTO createGame(@RequestBody @Valid GameRequestDTO requestDTO) {
+        return gameService.createGame(requestDTO);
     }
 
     @PutMapping("/{id}")
-    public Game updateGame(@PathVariable @Valid UUID id, @RequestBody @Valid Game game) {
-        return gameService.updateGame(id, game);
+    public GameResponseDTO updateGame(@PathVariable UUID id, @RequestBody @Valid GameRequestDTO requestDTO) {
+        return gameService.updateGame(id, requestDTO);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGame(@PathVariable UUID id) {
         gameService.deleteGame(id);
     }

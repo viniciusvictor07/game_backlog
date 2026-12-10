@@ -1,5 +1,7 @@
 package com.vinicius.gamebacklog;
 
+import com.vinicius.gamebacklog.dtos.GameRequestDTO;
+import com.vinicius.gamebacklog.dtos.GameResponseDTO;
 import org.springframework.http.HttpStatus;
 
 import org.springframework.stereotype.Service;
@@ -16,32 +18,68 @@ public class GameService {
         this.gameRepository = gameRepository;
     }
 
-    public List<Game> findAll() {
-        return gameRepository.findAll();
+    public List<GameResponseDTO> findAll() {
+        return gameRepository.findAll().stream().map(this::toResponseDTO).toList();
     }
 
-    public Game createGame(Game game) {
-        return gameRepository.save(game);
+    public GameResponseDTO createGame(GameRequestDTO requestDTO) {
+        var game = new Game(
+                requestDTO.title(),
+                requestDTO.coverUrl(),
+                requestDTO.franchise(),
+                requestDTO.platform(),
+                requestDTO.releaseYear(),
+                requestDTO.status(),
+                requestDTO.rating(),
+                requestDTO.review()
+        );
+        var savedGame = gameRepository.save(game);
+        return toResponseDTO(savedGame);
     }
 
-    public Game updateGame(UUID id, Game game) {
-        Game updatedGame = gameRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+    public GameResponseDTO updateGame(UUID id, GameRequestDTO requestDTO) {
+        var game = findEntityById(id);
 
-        updatedGame.setTitle(game.getTitle());
-        updatedGame.setCoverUrl(game.getCoverUrl());
-        updatedGame.setFranchise(game.getFranchise());
-        updatedGame.setPlatform(game.getPlatform());
-        updatedGame.setReleaseYear(game.getReleaseYear());
-        updatedGame.setStatus(game.getStatus());
-        updatedGame.setRating(game.getRating());
-        updatedGame.setReview(game.getReview());
-        return gameRepository.save(updatedGame);
+        game.setTitle(requestDTO.title());
+        game.setCoverUrl(requestDTO.coverUrl());
+        game.setFranchise(requestDTO.franchise());
+        game.setPlatform(requestDTO.platform());
+        game.setReleaseYear(requestDTO.releaseYear());
+        game.setStatus(requestDTO.status());
+        game.setRating(requestDTO.rating());
+        game.setReview(requestDTO.review());
+        var savedGame = gameRepository.save(game);
+        return toResponseDTO(savedGame);
     }
 
     public void deleteGame(UUID id) {
-        Game game = gameRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+        var game = findEntityById(id);
         gameRepository.delete(game);
     }
+
+    public GameResponseDTO findById(UUID id) {
+        var game = findEntityById(id);
+        return toResponseDTO(game);
+    }
+
+    private Game findEntityById(UUID id) {
+        return gameRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+    }
+
+    public GameResponseDTO toResponseDTO(Game game) {
+        return new GameResponseDTO(
+                game.getId(),
+                game.getTitle(),
+                game.getCoverUrl(),
+                game.getFranchise(),
+                game.getPlatform(),
+                game.getReleaseYear(),
+                game.getStatus(),
+                game.getRating(),
+                game.getReview(),
+                game.getCreatedAt(),
+                game.getUpdatedAt());
+    }
+
 }
